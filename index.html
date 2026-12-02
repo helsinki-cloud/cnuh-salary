@@ -15,8 +15,9 @@
   .tabs{display:flex;gap:6px;margin-bottom:14px}
   .tabs button{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:14px}
   .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .grid{display:grid;grid-template-columns:320px 1fr;gap:14px}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px}
+  .grid > *{min-width:0} /* 넓은 표가 칸 폭을 늘리지 않도록 — 표는 자기 영역 안에서만 좌우 스크롤 */
+  @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
   .card h2{font-size:15px;margin:0 0 12px}
   label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:14px}
