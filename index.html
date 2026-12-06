@@ -137,7 +137,7 @@
     <h2>계산 근거 및 주의사항</h2>
     <ol>
       <li>기본급은 봉급표(직급·호봉)를 사용합니다. 장기 시뮬레이션에서는 기본급에만 연 인상률을 복리로 적용하고, 정액 수당·대민업무지원비 정액분(3월 455,000원, 10월 1,000,000원)은 고정으로 둡니다. 실제로는 수당도 오르므로 후반부는 과소추정입니다.</li>
-      <li>연간 상여: 정근수당(1·7월, 근속 1년당 5%p, 10년 이상 50%), 명절휴가비(2·9월, 기본급×80%), 정기상여금(4·11월, 기본급×50%), 대민업무지원비(3월 기본급×30%+455,000원 / 7월 기본급×64% / 10월 1,000,000원).</li>
+      <li>연간 상여: 정근수당(1·7월, <b>호봉 기준</b>으로 1호봉당 5%p, 10호봉 이상 50% — 실제 근속연수와 무관), 명절휴가비(2·9월, 기본급×80%), 정기상여금(4·11월, 기본급×50%), 대민업무지원비(3월 기본급×30%+455,000원 / 7월 기본급×64% / 10월 1,000,000원).</li>
       <li>직급별 수당(월): 직급보조비 1급 40만 · 2급 25만 · 3급 15.5만 · 4급 14만 · 5·6급 12.5만 / 업무연구수당 1급 36.8만 · 2급 27.8만 · 3급 20.9만 · 4급 20.3만 · 5급 19.1만 · 6급 18.2만 / 행정업무수당 4급 이상 5만 · 5급 이하 3만 / 진료지원수당 3급 이하 12만 / 정액급식비 22만 / 위험근무수당 6만.</li>
       <li>장기근속수당: 근속 5년 미만 3만, 5~9년 5만, 10~14년 6만, 15~19년 8만, 20년 이상 10만원. 직급대우수당: 해당 직급 5년 이상 기본급의 4.1%, 4급은 11년 이상 5%, 16년 이상 6%.</li>
       <li><b>사학연금 = 월 고정 지급총액 × 9%</b> (매월 동일). 건강보험 3.595%(월 지급총액 기준), 장기요양 = 건보료×13.14%.</li>
@@ -240,9 +240,10 @@ function rankTreatRate(grade, gy){
   if (grade === 4 && gy >= 11) return 0.05;
   return 0.041;
 }
+// 정근수당 요율: 실제 근속연수가 아니라 호봉을 근무연수로 보고 적용 (예: 3호봉 → 3년 → 15%), 10년 이상 50%
 function jeonggeunRate(y){ return y < 1 ? 0 : Math.min(Math.floor(y),10) * 0.05; }
 
-// p: {grade, base, years, gradeYears, spouse, kids, others, hwasun}
+// p: {grade, base, hobong, years, gradeYears, spouse, kids, others, hwasun}
 function compute(p){
   const warns = [];
   const g = GRADE_ALLOW[p.grade];
@@ -263,7 +264,7 @@ function compute(p){
   const allowSum = items.reduce((s,i)=>s+i[1],0);
   const fixed = p.base + allowSum;
 
-  const jg = p.base * jeonggeunRate(p.years);
+  const jg = p.base * jeonggeunRate(p.hobong);
   const holiday = p.base * 0.8, bonus = p.base * 0.5;
   const nonTax = Math.min(COMMON_ALLOW.meal, NONTAX_MEAL_LIMIT);
   const autoDeps = 1 + (p.spouse ? 1 : 0) + p.kids + Math.min(p.others, FAMILY_ALLOW.otherMax);
@@ -321,7 +322,7 @@ function renderCalc(){
   const pay = payFor(grade, num('c-hobong') || 1);
   const extra = [];
   if (num('c-hobong') > pay.max) extra.push(`${grade}급 봉급표 최고 호봉은 ${pay.max}호봉입니다 (${pay.max}호봉으로 계산)`);
-  const r = compute({ grade, base: pay.base, years: num('c-years'), gradeYears: num('c-gradeYears'),
+  const r = compute({ grade, base: pay.base, hobong: pay.hobong, years: num('c-years'), gradeYears: num('c-gradeYears'),
     spouse: $('c-spouse').value==='1', kids: num('c-kids'), others: num('c-others'), hwasun: $('c-hwasun').value==='1',
     deps: num('c-deps'), kids820: num('c-kids820'), taxRatio: Number($('c-ratio').value) });
   $('c-deps').placeholder = `자동 (${1 + ($('c-spouse').value==='1'?1:0) + num('c-kids') + Math.min(num('c-others'),4)}명)`;
@@ -367,7 +368,7 @@ function renderSim(){
     const pay = payFor(grade, rawHobong);
     const base = Math.round(pay.base * Math.pow(1+raise, n-1));
     const gradeYears = promoted ? n - promoYear : gy0 + n - 1;
-    const r = compute({ ...p0, grade, base, years: y0 + n - 1, gradeYears });
+    const r = compute({ ...p0, grade, base, hobong: pay.hobong, years: y0 + n - 1, gradeYears });
     warns = warns.concat(r.warns);
     const m = k => r.sum(k);
     rows.push({ n, year:startYear+n-1, grade, hobong:pay.hobong, years:y0+n-1, gradeYears, base, allow:r.allowSum, fixed:r.fixed,
