@@ -40,6 +40,10 @@
   .notes li{margin-bottom:4px}
   .hide{display:none}
   .muted{color:var(--sub);font-size:12px}
+  .notice{border-left:4px solid var(--accent)}
+  .notice h2{color:var(--accent)}
+  .notice .date{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:1px 7px;margin-right:6px}
+  .notice p{margin:6px 0;font-size:13.5px}
   footer{max-width:1180px;margin:0 auto;padding:4px 16px 28px;font-size:12px;color:var(--sub);line-height:1.6}
   footer b{color:var(--ink)}
 </style>
@@ -132,6 +136,14 @@
       </div>
     </div>
   </section>
+
+  <div class="card notice">
+    <h2>📢 업데이트 안내</h2>
+    <p><span class="date">2026.12.06</span><b>정근수당 계산 기준 변경 — 근속연수 → 호봉</b></p>
+    <p>정근수당은 실제 근무한 기간이 아니라 <b>호봉</b>을 근무연수로 보고 지급되는 것으로 확인되어 계산 방식을 바꿨습니다. 1호봉당 5%씩, 10호봉 이상은 기본급의 50%를 1월과 7월에 각각 받습니다.</p>
+    <p>예) 올해 3호봉으로 신규 입사한 경우 → 3년 근무로 보아 기본급의 15%를 1·7월에 지급 (기존 계산에서는 근속 0년이라 0원으로 나왔습니다). 5급 3호봉 기준 연봉이 약 67만원 늘어납니다.</p>
+    <p class="muted">장기근속수당(정근수당가산금)과 복지포인트는 지금처럼 실제 근속연수 기준으로 계산합니다.</p>
+  </div>
 
   <div class="card notes">
     <h2>계산 근거 및 주의사항</h2>
